@@ -45,7 +45,7 @@ use QuantumTecnology\FalconFiscalHub\FiscalHubClient;
 use QuantumTecnology\FalconFiscalHub\FiscalHubConfig;
 
 $fiscal = new FiscalHubClient(FiscalHubConfig::make(
-    'https://fiscal.falcon-server.com.br', // URL da API — vem da SUA config
+    'https://beta.falcon-server.com.br/fiscal-hub', // URL da API — vem da SUA config
     'ffx_abc12345_...',                    // chave criada no painel
 ));
 ```
@@ -98,6 +98,55 @@ $fiscal->nfse()->cancel($notaId, 'Serviço não prestado.');
 $pagina = $fiscal->nfse()->list(['page' => 2, 'filter' => ['status' => 'authorized']]);
 $pagina->meta['total'];
 ```
+
+## Integração pronta: NFS-e automática dos pagamentos
+
+O módulo `Integration` já traz o ciclo inteiro: emite a nota de cada pagamento,
+tenta de novo quando falha, não duplica e tem modo de teste. É PHP puro (8.1+),
+sem framework. Quem só usa o cliente da API não precisa dele.
+
+Você entrega três peças:
+
+| Peça | O que é |
+|---|---|
+| `PaymentSource` | de onde vêm os pagamentos confirmados (só você sabe) |
+| `SettingsStore` | onde fica a configuração; pronto em PDO: `PdoSettingsStore` |
+| `NoteStore` | onde ficam as notas e o log; pronto em PDO: `PdoNoteStore` |
+
+```php
+// fiscalhub.php: devolve a integração montada
+$pdo = new PDO($dsn, $usuario, $senha);
+
+return new Integration(
+    'https://beta.falcon-server.com.br/fiscal-hub',              // URL da API, da SUA config
+    new PdoSettingsStore($pdo, $_ENV['FISCALHUB_SECRET']), // cifra a chave de API
+    new PdoNoteStore($pdo),
+    new MeusPagamentos($pdo),                           // o seu PaymentSource
+    'php',                                              // laravel, codeigniter...
+);
+```
+
+As tabelas estão em `resources/sql/` (MySQL, Postgres e SQLite). Agende uma
+rodada por dia, pelo seu framework (`$integration->run()`) ou pelo cron:
+
+```bash
+vendor/bin/fiscalhub run fiscalhub.php
+vendor/bin/fiscalhub doctor fiscalhub.php   # confere tudo; só emite com chave de teste
+```
+
+**Tela de configuração:** monte a partir de `SettingsSchema::fields()`, valide com
+`SettingsSchema::validate()` e liste as naturezas com `$integration->natures()`.
+Mostre a chave só por `maskedApiKey()`.
+
+**Regras que o ciclo garante:**
+
+- sem data de início, não emite nada: o histórico não vira nota por engano;
+- espera os dias configurados depois do pagamento (padrão 3), por causa de estorno;
+- chave de teste (`ffx_test_`) só emite nota de teste, e a de produção só nota real;
+- não transmite se a série da natureza for do ambiente errado;
+- depois de 5 falhas a nota para e espera `retry($referencia)`. Cota esgotada ou
+  chave recusada param a rodada sem gastar tentativa;
+- falha do Fiscal Hub não lança exceção: veja `lastError()` e o log.
 
 ## Erros
 

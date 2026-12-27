@@ -240,6 +240,6 @@ abstract class AbstractResource
      */
     protected function sanitizeDocument(string $value): string
     {
-        return mb_strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $value) ?? $value);
+        return strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $value) ?? $value);
     }
 }

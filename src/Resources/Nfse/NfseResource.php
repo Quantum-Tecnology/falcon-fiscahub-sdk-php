@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace QuantumTecnology\FalconFiscalHub\Resources\Nfse;
 
+use QuantumTecnology\FalconFiscalHub\Exceptions\EnvironmentMismatchException;
 use QuantumTecnology\FalconFiscalHub\Exceptions\FiscalRejectionException;
 use QuantumTecnology\FalconFiscalHub\Resources\AbstractResource;
 use QuantumTecnology\FalconFiscalHub\Response\ApiResponse;
@@ -44,15 +45,25 @@ final class NfseResource extends AbstractResource
      *     descrição padrão da natureza.
      *
      * @param array<string, mixed> $payload
+     * @param string|null $environment `production` ou `homologation`: só
+     *                                 transmite se a série da natureza for
+     *                                 deste ambiente. `null` não confere.
      *
      * @throws FiscalRejectionException quando o fisco rejeita a nota. Ela fica
      *                                  salva como rejeitada, com o motivo nos
      *                                  eventos; corrija e chame `transmit()`.
+     * @throws EnvironmentMismatchException quando a nota sairia em outro
+     *                                      ambiente. Nada é transmitido.
      */
-    public function emit(array $payload): ApiResponse
+    public function emit(array $payload, ?string $environment = null): ApiResponse
     {
         $created = $this->create($payload);
         $status  = $created->data['status']['value'] ?? null;
+        $actual  = $created->data['type_environment'] ?? null;
+
+        if (null !== $environment && is_string($actual) && $actual !== $environment) {
+            throw new EnvironmentMismatchException($environment, $actual, $created);
+        }
 
         // Referência repetida: a nota já existia e já foi ao fisco. Devolve como
         // está — transmitir de novo seria recusado (e não é o que se quer).

@@ -1,0 +1,54 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types = 1);
+
+use QuantumTecnology\FalconFiscalHub\Integration\Integration;
+
+/*
+ * Para projetos sem comando próprio de console:
+ *
+ *   vendor/bin/fiscalhub run fiscalhub.php      a rodada diária (cron)
+ *   vendor/bin/fiscalhub doctor fiscalhub.php   o diagnóstico
+ *
+ * O arquivo devolve a Integration já montada (`return new Integration(...)`).
+ */
+$autoload = $GLOBALS['_composer_autoload_path'] ?? null;
+
+foreach ([$autoload, __DIR__ . '/../vendor/autoload.php', __DIR__ . '/../../../autoload.php'] as $file) {
+    if (is_string($file) && is_file($file)) {
+        require_once $file;
+
+        break;
+    }
+}
+
+$fail = static function (string $message): void {
+    fwrite(STDERR, $message . PHP_EOL);
+
+    exit(2);
+};
+
+[$command, $file] = [$argv[1] ?? '', $argv[2] ?? 'fiscalhub.php'];
+
+if (!in_array($command, ['run', 'doctor'], true)) {
+    $fail('Uso: fiscalhub run|doctor [arquivo que devolve a Integration]');
+}
+
+$path = realpath($file);
+
+if (false === $path) {
+    $fail("Arquivo não encontrado: {$file}");
+}
+
+$integration = require $path;
+
+if (!$integration instanceof Integration) {
+    $fail("{$file} precisa devolver uma instância de " . Integration::class . '.');
+}
+
+$result = 'run' === $command ? $integration->run()->toArray() : $integration->doctor()->run();
+
+echo json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), PHP_EOL;
+
+exit(('doctor' === $command ? $result['ok'] : null === $result['error'] && 0 === $result['failed']) ? 0 : 1);

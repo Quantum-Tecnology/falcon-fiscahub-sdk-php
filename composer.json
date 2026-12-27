@@ -28,6 +28,8 @@
     "ext-json": "*"
   },
   "suggest": {
+    "ext-openssl": "To encrypt the API key in PdoSettingsStore",
+    "ext-pdo": "For the ready-made PDO stores of the Integration module",
     "psr/simple-cache": "For persistent token caching (PSR-16)",
     "psr/log": "For logging HTTP requests (PSR-3)"
   },
@@ -36,6 +38,9 @@
       "QuantumTecnology\\FalconFiscalHub\\": "src/"
     }
   },
+  "bin": [
+    "bin/fiscalhub"
+  ],
   "minimum-stability": "stable",
   "prefer-stable": true,
   "require-dev": {

@@ -8,6 +8,16 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não lançado]
 
+### Adicionado
+
+- **Módulo `Integration`**: a emissão automática de NFS-e dos pagamentos do seu sistema, em PHP puro. Traz o ciclo da nota (`run`, `retry`), os campos e a validação da tela (`SettingsSchema`), armazenamento pronto em PDO com a chave de API cifrada (`PdoSettingsStore`, `PdoNoteStore`, SQL para MySQL, Postgres e SQLite) e o diagnóstico da instalação (`doctor`). Opcional: quem só usa o cliente da API não muda nada.
+- Comando `vendor/bin/fiscalhub run|doctor`, para projetos sem console próprio.
+- `nfse()->emit($payload, $environment)`: com o ambiente informado, lança `EnvironmentMismatchException` **antes de transmitir** se a série da natureza for de outro ambiente. Sem o segundo argumento, nada muda.
+
+### Corrigido
+
+- `persons()->findByDocument()` e `findOrCreate()` quebravam em PHP sem a extensão `mbstring`, que o pacote não declara como dependência.
+
 ## [1.0.1] - 2026-09-27
 
 ### Corrigido
