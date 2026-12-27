@@ -45,7 +45,7 @@ use QuantumTecnology\FalconFiscalHub\FiscalHubClient;
 use QuantumTecnology\FalconFiscalHub\FiscalHubConfig;
 
 $fiscal = new FiscalHubClient(FiscalHubConfig::make(
-    'https://fiscal.falcon-server.com.br', // URL da API — vem da SUA config
+    'https://beta.falcon-server.com.br/fiscal-hub', // URL da API — vem da SUA config
     'ffx_abc12345_...',                    // chave criada no painel
 ));
 ```
@@ -118,7 +118,7 @@ Você entrega três peças:
 $pdo = new PDO($dsn, $usuario, $senha);
 
 return new Integration(
-    'https://fiscal.falcon-server.com.br',              // URL da API, da SUA config
+    'https://beta.falcon-server.com.br/fiscal-hub',              // URL da API, da SUA config
     new PdoSettingsStore($pdo, $_ENV['FISCALHUB_SECRET']), // cifra a chave de API
     new PdoNoteStore($pdo),
     new MeusPagamentos($pdo),                           // o seu PaymentSource
