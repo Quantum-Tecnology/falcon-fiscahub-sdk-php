@@ -8,6 +8,8 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não lançado]
 
+## [1.1.0] - 2026-12-27
+
 ### Adicionado
 
 - **Módulo `Integration`**: a emissão automática de NFS-e dos pagamentos do seu sistema, em PHP puro. Traz o ciclo da nota (`run`, `retry`), os campos e a validação da tela (`SettingsSchema`), armazenamento pronto em PDO com a chave de API cifrada (`PdoSettingsStore`, `PdoNoteStore`, SQL para MySQL, Postgres e SQLite) e o diagnóstico da instalação (`doctor`). Opcional: quem só usa o cliente da API não muda nada.
